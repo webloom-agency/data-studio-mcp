@@ -351,12 +351,31 @@ def handle_http_errors(tool_name: str, is_read_only: bool = False, service_type:
                                 f"Please check the Google Cloud Console to enable it."
                             )
                     elif error.resp.status in [401, 403]:
-                        # Authentication/authorization errors
-                        message = (
-                            f"API error in {tool_name}: {error}. "
-                            f"You might need to re-authenticate for user '{user_google_email}'. "
-                            f"LLM: Try 'start_google_auth' with the user's email and the appropriate service_name."
-                        )
+                        error_text = error_details
+                        if "unregistered callers" in error_text.lower():
+                            enablement_msg = get_api_enablement_message(
+                                error_text, service_type or "datastudio"
+                            )
+                            message = enablement_msg or (
+                                f"API error in {tool_name}: Looker Studio API is not enabled or not "
+                                f"configured for your GCP project. Enable it at "
+                                f"https://console.cloud.google.com/apis/library/datastudio.googleapis.com "
+                                f"and ensure Workspace domain-wide delegation is configured for Data Studio scopes."
+                            )
+                        elif "accessNotConfigured" in error_text:
+                            enablement_msg = get_api_enablement_message(
+                                error_text, service_type
+                            )
+                            message = enablement_msg or (
+                                f"API error in {tool_name}: {error}. "
+                                f"The required API is not enabled for your project."
+                            )
+                        else:
+                            message = (
+                                f"API error in {tool_name}: {error}. "
+                                f"You might need to re-authenticate for user '{user_google_email}'. "
+                                f"LLM: Try 'start_google_auth' with the user's email and the appropriate service_name."
+                            )
                     elif error.resp.status in (500, 502, 503):
                         # Transient error on final attempt
                         message = (

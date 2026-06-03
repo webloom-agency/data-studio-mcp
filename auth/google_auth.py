@@ -838,10 +838,12 @@ async def get_authenticated_google_service(
         raise GoogleAuthenticationError(auth_response)
 
     try:
-        build_kwargs = {"credentials": credentials}
         if service_name == "datastudio":
-            build_kwargs["static_discovery"] = False
-        service = build(service_name, version, **build_kwargs)
+            from gdatastudio.datastudio_client import build_datastudio_client
+
+            service = build_datastudio_client(credentials)
+        else:
+            service = build(service_name, version, credentials=credentials)
         log_user_email = user_google_email
 
         # Try to get email from credentials if needed for validation

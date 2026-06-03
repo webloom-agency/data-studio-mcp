@@ -24,10 +24,7 @@ def _format_search_results(assets: list, query_desc: str, user_email: str) -> st
     return "\n".join(lines)
 
 
-@server.tool()
-@handle_http_errors("search_looker_studio_assets", is_read_only=True, service_type="datastudio")
-@require_google_service("datastudio", "datastudio_read")
-async def search_looker_studio_assets(
+async def _search_looker_studio_assets_impl(
     service,
     user_google_email: str,
     asset_types: str = "REPORT",
@@ -37,20 +34,7 @@ async def search_looker_studio_assets(
     order_by: str = "title",
     page_size: int = 100,
 ) -> str:
-    """
-    Search Looker Studio reports or data sources via the Data Studio REST API.
-
-    Requires Google Workspace account with admin domain-wide delegation configured.
-
-    Args:
-        user_google_email: User's Google Workspace email address.
-        asset_types: "REPORT" or "DATA_SOURCE" (one type per request).
-        title: Search string. Supports advanced syntax: "owner:me", "creator:me", or title text.
-        owner: Filter by owner email address.
-        include_trashed: If true, return only trashed assets.
-        order_by: Sort field — title, last_viewed_by_me, create_time, last_accessed_time, id.
-        page_size: Maximum results (default 100, max 1000).
-    """
+    """Core asset search (not MCP-wrapped — safe for internal use)."""
     search_params = {
         "assetTypes": asset_types,
         "pageSize": min(page_size, 1000),
@@ -79,6 +63,45 @@ async def search_looker_studio_assets(
 
 
 @server.tool()
+@handle_http_errors("search_looker_studio_assets", is_read_only=True, service_type="datastudio")
+@require_google_service("datastudio", "datastudio_read")
+async def search_looker_studio_assets(
+    service,
+    user_google_email: str,
+    asset_types: str = "REPORT",
+    title: str = "",
+    owner: str = "",
+    include_trashed: bool = False,
+    order_by: str = "title",
+    page_size: int = 100,
+) -> str:
+    """
+    Search Looker Studio reports or data sources via the Data Studio REST API.
+
+    Requires Google Workspace account with admin domain-wide delegation configured.
+
+    Args:
+        user_google_email: User's Google Workspace email address.
+        asset_types: "REPORT" or "DATA_SOURCE" (one type per request).
+        title: Search string. Supports advanced syntax: "owner:me", "creator:me", or title text.
+        owner: Filter by owner email address.
+        include_trashed: If true, return only trashed assets.
+        order_by: Sort field — title, last_viewed_by_me, create_time, last_accessed_time, id.
+        page_size: Maximum results (default 100, max 1000).
+    """
+    return await _search_looker_studio_assets_impl(
+        service=service,
+        user_google_email=user_google_email,
+        asset_types=asset_types,
+        title=title,
+        owner=owner,
+        include_trashed=include_trashed,
+        order_by=order_by,
+        page_size=page_size,
+    )
+
+
+@server.tool()
 @handle_http_errors("search_my_reports", is_read_only=True, service_type="datastudio")
 @require_google_service("datastudio", "datastudio_read")
 async def search_my_reports(
@@ -96,7 +119,7 @@ async def search_my_reports(
         page_size: Maximum results.
     """
     search_title = f"owner:me {title}".strip()
-    return await search_looker_studio_assets(
+    return await _search_looker_studio_assets_impl(
         service=service,
         user_google_email=user_google_email,
         asset_types="REPORT",
@@ -123,7 +146,7 @@ async def search_my_data_sources(
         page_size: Maximum results.
     """
     search_title = f"owner:me {title}".strip()
-    return await search_looker_studio_assets(
+    return await _search_looker_studio_assets_impl(
         service=service,
         user_google_email=user_google_email,
         asset_types="DATA_SOURCE",

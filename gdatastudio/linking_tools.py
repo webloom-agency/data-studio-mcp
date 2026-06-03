@@ -49,8 +49,7 @@ Personal Gmail accounts are not supported for REST API tools.
 """
 
 
-@server.tool()
-async def build_linking_api_url(
+def _build_linking_api_url_impl(
     template_report_id: Optional[str] = None,
     report_name: Optional[str] = None,
     mode: str = "edit",
@@ -60,22 +59,7 @@ async def build_linking_api_url(
     datasource_params: Optional[Dict[str, str]] = None,
     embed: bool = False,
 ) -> str:
-    """
-    Build a Looker Studio Linking API URL to clone a template report with optional data source overrides.
-
-    The user must click the URL and click "Edit and share" to save the report to their account.
-    No OAuth is required to generate this URL.
-
-    Args:
-        template_report_id: Template report ID from the URL (reporting/{ID}/page/...). Omit for blank report.
-        report_name: Name for the new report copy.
-        mode: Initial mode — "view" or "edit" (default: "edit").
-        page_id: Initial page to load in the template.
-        datasource_alias: Data source alias in the template (e.g. ds0, ds1).
-        connector: Connector type to replace (bigQuery, googleSheets, community, etc.). Omit to update params only.
-        datasource_params: Connector-specific parameters (projectId, spreadsheetId, sql, etc.).
-        embed: Use /embed/reporting/create path instead of /reporting/create.
-    """
+    """Core Linking API URL builder (not MCP-wrapped — safe for internal use)."""
     ds_config: Dict[str, str] = {}
     if connector:
         ds_config["connector"] = connector
@@ -106,6 +90,45 @@ async def build_linking_api_url(
 
 
 @server.tool()
+async def build_linking_api_url(
+    template_report_id: Optional[str] = None,
+    report_name: Optional[str] = None,
+    mode: str = "edit",
+    page_id: Optional[str] = None,
+    datasource_alias: str = "ds0",
+    connector: Optional[str] = None,
+    datasource_params: Optional[Dict[str, str]] = None,
+    embed: bool = False,
+) -> str:
+    """
+    Build a Looker Studio Linking API URL to clone a template report with optional data source overrides.
+
+    The user must click the URL and click "Edit and share" to save the report to their account.
+    No OAuth is required to generate this URL.
+
+    Args:
+        template_report_id: Template report ID from the URL (reporting/{ID}/page/...). Omit for blank report.
+        report_name: Name for the new report copy.
+        mode: Initial mode — "view" or "edit" (default: "edit").
+        page_id: Initial page to load in the template.
+        datasource_alias: Data source alias in the template (e.g. ds0, ds1).
+        connector: Connector type to replace (bigQuery, googleSheets, community, etc.). Omit to update params only.
+        datasource_params: Connector-specific parameters (projectId, spreadsheetId, sql, etc.).
+        embed: Use /embed/reporting/create path instead of /reporting/create.
+    """
+    return _build_linking_api_url_impl(
+        template_report_id=template_report_id,
+        report_name=report_name,
+        mode=mode,
+        page_id=page_id,
+        datasource_alias=datasource_alias,
+        connector=connector,
+        datasource_params=datasource_params,
+        embed=embed,
+    )
+
+
+@server.tool()
 async def build_report_from_template(
     template_report_id: str,
     report_name: str,
@@ -123,7 +146,7 @@ async def build_report_from_template(
         datasource_alias: Data source alias in template (default: ds0).
         datasource_params: Connector-specific config parameters.
     """
-    return await build_linking_api_url(
+    return _build_linking_api_url_impl(
         template_report_id=template_report_id,
         report_name=report_name,
         mode="edit",
@@ -160,7 +183,7 @@ async def build_sheets_report_url(
     if range:
         params["range"] = range
 
-    return await build_linking_api_url(
+    return _build_linking_api_url_impl(
         template_report_id=template_report_id,
         report_name=report_name,
         datasource_alias=datasource_alias,
@@ -208,7 +231,7 @@ async def build_bigquery_report_url(
     if billing_project_id:
         params["billingProjectId"] = billing_project_id
 
-    return await build_linking_api_url(
+    return _build_linking_api_url_impl(
         template_report_id=template_report_id,
         report_name=report_name,
         datasource_alias=datasource_alias,
@@ -239,7 +262,7 @@ async def build_community_connector_report_url(
     if connector_params:
         params.update(connector_params)
 
-    return await build_linking_api_url(
+    return _build_linking_api_url_impl(
         template_report_id=template_report_id,
         report_name=report_name,
         datasource_alias=datasource_alias,
@@ -266,7 +289,7 @@ async def build_embed_create_url(
         datasource_params: Connector-specific parameters.
         datasource_alias: Data source alias (default: ds0).
     """
-    return await build_linking_api_url(
+    return _build_linking_api_url_impl(
         template_report_id=template_report_id,
         report_name=report_name,
         connector=connector,
