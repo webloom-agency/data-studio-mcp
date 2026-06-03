@@ -1,0 +1,126 @@
+{
+  "dxt_version": "0.1",
+  "name": "looker-studio-mcp",
+  "display_name": "Looker Studio MCP",
+  "version": "0.1.0",
+  "description": "Looker Studio asset search, permissions, Linking API URLs, and embed builders via MCP",
+  "long_description": "MCP server for Google Looker Studio with OAuth 2.0/2.1 support, Render-ready persistent credential storage, and URL builders for template cloning and embedding.",
+  "server": {
+    "type": "python",
+    "entry_point": "main.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "python",
+        "${__dirname}/main.py"
+      ],
+      "env": {
+        "GOOGLE_OAUTH_CLIENT_ID": "${user_config.GOOGLE_OAUTH_CLIENT_ID}",
+        "GOOGLE_OAUTH_CLIENT_SECRET": "${user_config.GOOGLE_OAUTH_CLIENT_SECRET}",
+        "USER_GOOGLE_EMAIL": "${user_config.USER_GOOGLE_EMAIL}",
+        "GOOGLE_OAUTH_REDIRECT_URI": "${user_config.GOOGLE_OAUTH_REDIRECT_URI}",
+        "GOOGLE_CLIENT_SECRET_PATH": "${user_config.GOOGLE_CLIENT_SECRET_PATH}",
+        "GOOGLE_MCP_CREDENTIALS_DIR": "${user_config.GOOGLE_MCP_CREDENTIALS_DIR}",
+        "WORKSPACE_MCP_BASE_URI": "${user_config.WORKSPACE_MCP_BASE_URI}",
+        "WORKSPACE_MCP_PORT": "${user_config.WORKSPACE_MCP_PORT}",
+        "WORKSPACE_EXTERNAL_URL": "${user_config.WORKSPACE_EXTERNAL_URL}",
+        "OAUTHLIB_INSECURE_TRANSPORT": "${user_config.OAUTHLIB_INSECURE_TRANSPORT}",
+        "MCP_ENABLE_OAUTH21": "${user_config.MCP_ENABLE_OAUTH21}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "looker_studio_rest",
+      "display_name": "Looker Studio REST API",
+      "description": "Search assets, manage permissions via Data Studio REST API",
+      "category": "analytics"
+    },
+    {
+      "name": "looker_studio_linking",
+      "display_name": "Looker Studio Linking API",
+      "description": "Build template clone URLs, embed URLs, and dynamic filter parameters",
+      "category": "analytics"
+    }
+  ],
+  "user_config": {
+    "GOOGLE_OAUTH_CLIENT_ID": {
+      "type": "string",
+      "title": "Google OAuth Client ID",
+      "required": false,
+      "sensitive": false
+    },
+    "GOOGLE_OAUTH_CLIENT_SECRET": {
+      "type": "string",
+      "title": "Google OAuth Client Secret",
+      "required": false,
+      "sensitive": true
+    },
+    "GOOGLE_MCP_CREDENTIALS_DIR": {
+      "type": "string",
+      "title": "Credentials Directory",
+      "description": "Override credential storage path (default: ~/.looker_studio_mcp/credentials)",
+      "required": false,
+      "sensitive": false
+    },
+    "WORKSPACE_MCP_BASE_URI": {
+      "type": "string",
+      "title": "Base URI",
+      "default": "http://localhost",
+      "required": false,
+      "sensitive": false
+    },
+    "WORKSPACE_MCP_PORT": {
+      "type": "number",
+      "title": "Port",
+      "default": 8000,
+      "required": false,
+      "sensitive": false
+    },
+    "WORKSPACE_EXTERNAL_URL": {
+      "type": "string",
+      "title": "External URL",
+      "description": "For Render/reverse-proxy OAuth (e.g. https://your-service.onrender.com)",
+      "required": false,
+      "sensitive": false
+    },
+    "MCP_ENABLE_OAUTH21": {
+      "type": "boolean",
+      "title": "Enable OAuth 2.1",
+      "default": false,
+      "required": false,
+      "sensitive": false
+    },
+    "OAUTHLIB_INSECURE_TRANSPORT": {
+      "type": "boolean",
+      "title": "OAuth Insecure Transport",
+      "default": true,
+      "required": false,
+      "sensitive": false
+    }
+  },
+  "permissions": {
+    "network": true,
+    "filesystem": {
+      "read": true,
+      "write": ["${config_dir}", "${temp_dir}"]
+    }
+  },
+  "requirements": {
+    "python": ">=3.10",
+    "platforms": ["windows", "macos", "linux"]
+  },
+  "keywords": [
+    "google",
+    "looker-studio",
+    "data-studio",
+    "mcp",
+    "dashboard",
+    "analytics",
+    "oauth"
+  ],
+  "license": "MIT"
+}

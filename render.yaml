@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: looker-studio-mcp
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: MCP_ENABLE_OAUTH21
+        value: "true"
+      - key: GOOGLE_MCP_CREDENTIALS_DIR
+        value: /data/credentials
+      - key: WORKSPACE_MCP_BASE_URI
+        value: http://localhost
+      - key: WORKSPACE_EXTERNAL_URL
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_ID
+        sync: false
+      - key: GOOGLE_OAUTH_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_OAUTH_REDIRECT_URI
+        sync: false
+      - key: TOOLS
+        value: datastudio linking

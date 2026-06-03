@@ -1,0 +1,39 @@
+# Git and version control
+.git
+.gitignore
+
+# Documentation
+*.md
+
+# Test files
+tests/
+htmlcov/
+.coverage
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Development files
+mcp_server_debug.log
+.credentials/
+store_creds/
+
+# Cache and temporary files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db

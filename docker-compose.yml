@@ -1,0 +1,17 @@
+services:
+  looker_studio_mcp:
+    build: .
+    container_name: looker_studio_mcp
+    ports:
+      - "8000:8000"
+    environment:
+      - GOOGLE_MCP_CREDENTIALS_DIR=/app/store_creds
+      - MCP_ENABLE_OAUTH21=true
+    volumes:
+      - ./client_secret.json:/app/client_secret.json:ro
+      - store_creds:/app/store_creds:rw
+    env_file:
+      - .env
+
+volumes:
+  store_creds:

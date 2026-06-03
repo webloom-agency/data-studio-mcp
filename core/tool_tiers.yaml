@@ -1,0 +1,34 @@
+datastudio:
+  core:
+    - search_looker_studio_assets
+    - search_my_reports
+    - search_my_data_sources
+    - get_asset_details
+    - get_asset_permissions
+    - get_report_view_url_tool
+  extended:
+    - add_asset_members
+    - revoke_asset_members
+  complete:
+    - update_asset_permissions
+    - start_google_auth
+
+linking:
+  core:
+    - build_linking_api_url
+    - build_report_from_template
+    - build_embed_url
+    - build_iframe_html
+    - parse_looker_studio_url_tool
+    - extract_report_id_from_url
+  extended:
+    - build_sheets_report_url
+    - build_bigquery_report_url
+    - build_report_url_with_params
+    - build_embed_url_with_config
+  complete:
+    - build_community_connector_report_url
+    - build_embed_create_url
+    - list_linking_api_connectors
+    - explain_looker_studio_limitations
+    - get_admin_setup_instructions

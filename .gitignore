@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+.env
+.credentials/
+store_creds/
+*.log
+.venv/
+venv/
